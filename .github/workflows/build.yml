@@ -12,8 +12,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10'
-      - run: gradle build --stacktrace
+      - name: Build
+        run: |
+          if [ ! -f build.gradle ]; then
+            for z in *.zip; do [ -f "$z" ] && unzip -o -q "$z"; done
+          fi
+          f=$(find . -name build.gradle | head -n1)
+          if [ -z "$f" ]; then echo "build.gradle not found"; ls -R; exit 1; fi
+          cd "$(dirname "$f")"
+          gradle build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: mod-jar
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
